@@ -5,6 +5,20 @@ All notable changes to the Trein Pebble app will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Support for Pebble Round 2 (gabbro platform, 260x260 round color display)
+- Scaled round display layout that adapts to screen size (chalk 180px and gabbro 260px)
+- Larger fonts on big round displays for better readability
+
+### Changed
+
+- Replaced hardcoded round display positions with dynamically scaled values based on screen width
+- Platform indicator square now scales proportionally with box size
+- Corrected README to list Gabbro instead of Flint (Flint was removed earlier)
+
 ## [1.7.0] - 18-05-2026
 
 ### Added

@@ -92,7 +92,7 @@ static void prv_platform_border_update_proc(Layer *layer, GContext *ctx) {
 
   // Draw small blue square in top-left corner touching the border
   // Size proportional to the box size
-  int square_size = (bounds.size.w == 24) ? 6 : 8;
+  int square_size = bounds.size.w / 4;
   graphics_context_set_fill_color(ctx, GColorOxfordBlue);
   graphics_fill_rect(ctx, GRect(1, 1, square_size, square_size), 0, GCornerNone);
 }
@@ -1252,7 +1252,7 @@ static void prv_countdown_click_config_provider(void *context) {
 
   s_app.countdown_ui.start_station_layer = text_layer_create(GRect(0, 10, bounds.size.w, 30));
   text_layer_set_text(s_app.countdown_ui.start_station_layer, s_app.journey.start_station_name);
-  text_layer_set_font(s_app.countdown_ui.start_station_layer, fonts_get_system_font((bounds.size.w == 200) ? FONT_KEY_GOTHIC_28_BOLD : FONT_KEY_GOTHIC_24_BOLD));
+  text_layer_set_font(s_app.countdown_ui.start_station_layer, fonts_get_system_font((bounds.size.w >= 200) ? FONT_KEY_GOTHIC_28_BOLD : FONT_KEY_GOTHIC_24_BOLD));
   text_layer_set_text_alignment(s_app.countdown_ui.start_station_layer, GTextAlignmentCenter);
   text_layer_set_background_color(s_app.countdown_ui.start_station_layer, GColorClear);
   text_layer_set_text_color(s_app.countdown_ui.start_station_layer, GColorWhite);
@@ -1260,36 +1260,58 @@ static void prv_countdown_click_config_provider(void *context) {
 
   s_app.countdown_ui.destination_layer = text_layer_create(GRect(0, bounds.size.h - bar_height, bounds.size.w, 30));
   text_layer_set_text(s_app.countdown_ui.destination_layer, s_app.journey.dest_station_name);
-  text_layer_set_font(s_app.countdown_ui.destination_layer, fonts_get_system_font((bounds.size.w == 200) ? FONT_KEY_GOTHIC_28_BOLD : FONT_KEY_GOTHIC_24_BOLD));
+  text_layer_set_font(s_app.countdown_ui.destination_layer, fonts_get_system_font((bounds.size.w >= 200) ? FONT_KEY_GOTHIC_28_BOLD : FONT_KEY_GOTHIC_24_BOLD));
   text_layer_set_text_alignment(s_app.countdown_ui.destination_layer, GTextAlignmentCenter);
   text_layer_set_background_color(s_app.countdown_ui.destination_layer, GColorClear);
   text_layer_set_text_color(s_app.countdown_ui.destination_layer, GColorWhite);
   layer_add_child(window_layer, text_layer_get_layer(s_app.countdown_ui.destination_layer));
 
-  const int platform_y  = PBL_IF_ROUND_ELSE(40, 35);
-  // Center the countdown in the middle of the screen (between top and bottom bars)
-  const int content_height = bounds.size.h - (bar_height * 2); // Height between bars
-  const int countdown_y = bar_height + (content_height / 2) - 25; // Center countdown
-  const int delay_y = bounds.size.h - bar_height - 35; // Close to bottom bar
-
-  // Scale positions for larger displays (emery has 200px width vs 144px on other rect displays)
-  // Note: Pebble Round is excluded as PBL_IF_ROUND_ELSE handles it separately
-  const int x_offset = PBL_IF_ROUND_ELSE(17, (bounds.size.w == 200) ? 33 : 5);
-  const int platform_x_offset = PBL_IF_ROUND_ELSE(0, (bounds.size.w == 200) ? 40 : 0);
   #ifdef PBL_ROUND
-  const bool is_large_display = false;
+  // Scale round layout based on screen width (chalk=180, gabbro=260)
+  const int rs = bounds.size.w;
+  const bool is_large_display = (rs >= 200);
+  const int platform_y = (rs * 40) / 180;
+  const int content_height = bounds.size.h - (bar_height * 2);
+  const int countdown_y = bar_height + (content_height / 2) - ((rs * 25) / 180);
+  const int delay_y = bounds.size.h - bar_height - ((rs * 35) / 180);
+  const int x_offset = (rs * 17) / 180;
+  const int dep_time_w = (rs * 30) / 180;
+  const int arrow_x = (rs * 47) / 180;
+  const int arrow_w = (rs * 15) / 180;
+  const int arr_time_x = (rs * 62) / 180;
+  const int arr_time_w = (rs * 30) / 180;
+  const int platform_box_x = (rs * 118) / 180;
+  const int platform_size = (rs * 24) / 180;
+  const int platform_num_x = (rs * 120) / 180;
+  const int platform_num_w = (rs * 20) / 180;
+  const int platform_num_h = (rs * 24) / 180;
   #else
+  const int platform_y = 35;
+  const int content_height = bounds.size.h - (bar_height * 2);
+  const int countdown_y = bar_height + (content_height / 2) - 25;
+  const int delay_y = bounds.size.h - bar_height - 35;
+  const int x_offset = (bounds.size.w == 200) ? 33 : 5;
+  const int platform_x_offset = (bounds.size.w == 200) ? 40 : 0;
   const bool is_large_display = (bounds.size.w == 200);
+  const int platform_size = is_large_display ? 32 : 24;
   #endif
 
-  s_app.countdown_ui.departure_time_layer = text_layer_create(PBL_IF_ROUND_ELSE(GRect(17, platform_y + 4, 30, 20), GRect(x_offset, platform_y + 2, is_large_display ? 40 : 30, 20)));
+  #ifdef PBL_ROUND
+  s_app.countdown_ui.departure_time_layer = text_layer_create(GRect(x_offset, platform_y + 4, dep_time_w, 20));
+  #else
+  s_app.countdown_ui.departure_time_layer = text_layer_create(GRect(x_offset, platform_y + 2, is_large_display ? 40 : 30, 20));
+  #endif
   text_layer_set_font(s_app.countdown_ui.departure_time_layer, fonts_get_system_font(is_large_display ? FONT_KEY_GOTHIC_18 : FONT_KEY_GOTHIC_14));
   text_layer_set_text_alignment(s_app.countdown_ui.departure_time_layer, GTextAlignmentLeft);
   text_layer_set_background_color(s_app.countdown_ui.departure_time_layer, GColorClear);
   text_layer_set_text_color(s_app.countdown_ui.departure_time_layer, GColorBlack);
   layer_add_child(window_layer, text_layer_get_layer(s_app.countdown_ui.departure_time_layer));
 
-  s_app.countdown_ui.time_arrow_layer = text_layer_create(PBL_IF_ROUND_ELSE(GRect(47, platform_y + 4, 15, 20), GRect(x_offset + (is_large_display ? 40 : 30), platform_y + 2, is_large_display ? 20 : 15, 20)));
+  #ifdef PBL_ROUND
+  s_app.countdown_ui.time_arrow_layer = text_layer_create(GRect(arrow_x, platform_y + 4, arrow_w, 20));
+  #else
+  s_app.countdown_ui.time_arrow_layer = text_layer_create(GRect(x_offset + (is_large_display ? 40 : 30), platform_y + 2, is_large_display ? 20 : 15, 20));
+  #endif
   text_layer_set_font(s_app.countdown_ui.time_arrow_layer, fonts_get_system_font(is_large_display ? FONT_KEY_GOTHIC_18 : FONT_KEY_GOTHIC_14));
   text_layer_set_text_alignment(s_app.countdown_ui.time_arrow_layer, GTextAlignmentCenter);
   text_layer_set_background_color(s_app.countdown_ui.time_arrow_layer, GColorClear);
@@ -1297,41 +1319,66 @@ static void prv_countdown_click_config_provider(void *context) {
   text_layer_set_text(s_app.countdown_ui.time_arrow_layer, ">");
   layer_add_child(window_layer, text_layer_get_layer(s_app.countdown_ui.time_arrow_layer));
 
-  s_app.countdown_ui.arrival_time_layer = text_layer_create(PBL_IF_ROUND_ELSE(GRect(62, platform_y + 4, 30, 20), GRect(x_offset + (is_large_display ? 60 : 45), platform_y + 2, is_large_display ? 40 : 30, 20)));
+  #ifdef PBL_ROUND
+  s_app.countdown_ui.arrival_time_layer = text_layer_create(GRect(arr_time_x, platform_y + 4, arr_time_w, 20));
+  #else
+  s_app.countdown_ui.arrival_time_layer = text_layer_create(GRect(x_offset + (is_large_display ? 60 : 45), platform_y + 2, is_large_display ? 40 : 30, 20));
+  #endif
   text_layer_set_font(s_app.countdown_ui.arrival_time_layer, fonts_get_system_font(is_large_display ? FONT_KEY_GOTHIC_18 : FONT_KEY_GOTHIC_14));
   text_layer_set_text_alignment(s_app.countdown_ui.arrival_time_layer, GTextAlignmentLeft);
   text_layer_set_background_color(s_app.countdown_ui.arrival_time_layer, GColorClear);
   text_layer_set_text_color(s_app.countdown_ui.arrival_time_layer, GColorBlack);
   layer_add_child(window_layer, text_layer_get_layer(s_app.countdown_ui.arrival_time_layer));
 
-  const int platform_size = is_large_display ? 32 : 24;
-  s_app.countdown_ui.platform_border_layer = layer_create(PBL_IF_ROUND_ELSE(GRect(118, platform_y + 2, 24, 24), GRect(90 + platform_x_offset, platform_y + 6, platform_size, platform_size)));
+  #ifdef PBL_ROUND
+  s_app.countdown_ui.platform_border_layer = layer_create(GRect(platform_box_x, platform_y + 2, platform_size, platform_size));
+  #else
+  s_app.countdown_ui.platform_border_layer = layer_create(GRect(90 + platform_x_offset, platform_y + 6, platform_size, platform_size));
+  #endif
   layer_set_update_proc(s_app.countdown_ui.platform_border_layer, prv_platform_border_update_proc);
   layer_add_child(window_layer, s_app.countdown_ui.platform_border_layer);
 
-  s_app.countdown_ui.platform_number_layer = text_layer_create(PBL_IF_ROUND_ELSE(GRect(120, platform_y + 4, 20, 24), GRect(92 + platform_x_offset, platform_y + 8, is_large_display ? 28 : 20, is_large_display ? 32 : 24)));
+  #ifdef PBL_ROUND
+  s_app.countdown_ui.platform_number_layer = text_layer_create(GRect(platform_num_x, platform_y + 4, platform_num_w, platform_num_h));
+  #else
+  s_app.countdown_ui.platform_number_layer = text_layer_create(GRect(92 + platform_x_offset, platform_y + 8, is_large_display ? 28 : 20, is_large_display ? 32 : 24));
+  #endif
   text_layer_set_font(s_app.countdown_ui.platform_number_layer, fonts_get_system_font(is_large_display ? FONT_KEY_GOTHIC_24_BOLD : FONT_KEY_GOTHIC_18_BOLD));
   text_layer_set_text_alignment(s_app.countdown_ui.platform_number_layer, GTextAlignmentCenter);
   text_layer_set_background_color(s_app.countdown_ui.platform_number_layer, GColorClear);
   text_layer_set_text_color(s_app.countdown_ui.platform_number_layer, GColorOxfordBlue);
   layer_add_child(window_layer, text_layer_get_layer(s_app.countdown_ui.platform_number_layer));
 
-  s_app.countdown_ui.delay_layer = text_layer_create(PBL_IF_ROUND_ELSE(GRect(0, delay_y, bounds.size.w, 30), GRect(x_offset, delay_y - 2, bounds.size.w - x_offset - 5, is_large_display ? 40 : 30)));
+  #ifdef PBL_ROUND
+  s_app.countdown_ui.delay_layer = text_layer_create(GRect(0, delay_y, bounds.size.w, 30));
+  text_layer_set_text_alignment(s_app.countdown_ui.delay_layer, GTextAlignmentCenter);
+  #else
+  s_app.countdown_ui.delay_layer = text_layer_create(GRect(x_offset, delay_y - 2, bounds.size.w - x_offset - 5, is_large_display ? 40 : 30));
+  text_layer_set_text_alignment(s_app.countdown_ui.delay_layer, GTextAlignmentLeft);
+  #endif
   text_layer_set_font(s_app.countdown_ui.delay_layer, fonts_get_system_font(is_large_display ? FONT_KEY_GOTHIC_28_BOLD : FONT_KEY_GOTHIC_24_BOLD));
-  text_layer_set_text_alignment(s_app.countdown_ui.delay_layer, PBL_IF_ROUND_ELSE(GTextAlignmentCenter, GTextAlignmentLeft));
   text_layer_set_background_color(s_app.countdown_ui.delay_layer, GColorClear);
   text_layer_set_text_color(s_app.countdown_ui.delay_layer, GColorBlack);
   layer_add_child(window_layer, text_layer_get_layer(s_app.countdown_ui.delay_layer));
 
-  s_app.countdown_ui.countdown_layer = text_layer_create(PBL_IF_ROUND_ELSE(GRect(0, countdown_y, bounds.size.w, 50), GRect(x_offset, countdown_y - 2, bounds.size.w - x_offset - 5, is_large_display ? 60 : 50)));
+  #ifdef PBL_ROUND
+  s_app.countdown_ui.countdown_layer = text_layer_create(GRect(0, countdown_y, bounds.size.w, 50));
+  text_layer_set_text_alignment(s_app.countdown_ui.countdown_layer, GTextAlignmentCenter);
+  #else
+  s_app.countdown_ui.countdown_layer = text_layer_create(GRect(x_offset, countdown_y - 2, bounds.size.w - x_offset - 5, is_large_display ? 60 : 50));
+  text_layer_set_text_alignment(s_app.countdown_ui.countdown_layer, GTextAlignmentLeft);
+  #endif
   text_layer_set_text(s_app.countdown_ui.countdown_layer, "Loading...");
   text_layer_set_font(s_app.countdown_ui.countdown_layer, fonts_get_system_font(is_large_display ? FONT_KEY_LECO_42_NUMBERS : FONT_KEY_LECO_36_BOLD_NUMBERS));
-  text_layer_set_text_alignment(s_app.countdown_ui.countdown_layer, PBL_IF_ROUND_ELSE(GTextAlignmentCenter, GTextAlignmentLeft));
   text_layer_set_background_color(s_app.countdown_ui.countdown_layer, GColorClear);
   text_layer_set_text_color(s_app.countdown_ui.countdown_layer, GColorBlack);
   layer_add_child(window_layer, text_layer_get_layer(s_app.countdown_ui.countdown_layer));
 
-  s_app.countdown_ui.clock_layer = text_layer_create(PBL_IF_ROUND_ELSE(GRect(0, 0, bounds.size.w, 16), GRect(0, 0, bounds.size.w, is_large_display ? 20 : 16)));
+  #ifdef PBL_ROUND
+  s_app.countdown_ui.clock_layer = text_layer_create(GRect(0, 0, bounds.size.w, 16));
+  #else
+  s_app.countdown_ui.clock_layer = text_layer_create(GRect(0, 0, bounds.size.w, is_large_display ? 20 : 16));
+  #endif
   text_layer_set_font(s_app.countdown_ui.clock_layer, fonts_get_system_font(is_large_display ? FONT_KEY_GOTHIC_18 : FONT_KEY_GOTHIC_14));
   text_layer_set_text_alignment(s_app.countdown_ui.clock_layer, GTextAlignmentCenter);
   text_layer_set_background_color(s_app.countdown_ui.clock_layer, GColorClear);

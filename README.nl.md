@@ -11,8 +11,8 @@ Een Pebble smartwatch app die live treinreissinformatie van Nederlandse Spoorweg
 - Reisdetailscherm met informatie voor ritten met overstappen
 - Favoriete stations: sla tot 5 favoriete stations op voor snelle toegang bij het selecteren van je bestemming
 - Timeline pinning: zet een los reisonderdeel of je volledige reis op de Pebble Timeline
-- Geoptimaliseerde UI voor ronde schermen (Pebble Time Round)
-- Ondersteuning voor alle Pebble modellen (Aplite, Basalt, Chalk, Diorite, Emery, Flint)
+- Geoptimaliseerde UI voor ronde schermen (Pebble Time Round, Pebble Round 2)
+- Ondersteuning voor alle Pebble modellen (Aplite, Basalt, Chalk, Diorite, Emery, Gabbro)
 
 ## Vereisten
 
