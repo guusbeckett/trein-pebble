@@ -11,8 +11,8 @@ A Pebble smartwatch app that shows live train information from Nederlandse Spoor
 - Journey details screen with leg-by-leg breakdown for multi-transfer trips
 - Favourite stations: save up to 5 favourite stations for quick access when selecting your destination
 - Timeline pinning: pin a single leg or your entire journey to the Pebble Timeline
-- Optimized UI for round screens (Pebble Time Round)
-- Support for all Pebble models (Aplite, Basalt, Chalk, Diorite, Emery, Flint)
+- Optimized UI for round screens (Pebble Time Round, Pebble Round 2)
+- Support for all Pebble models (Aplite, Basalt, Chalk, Diorite, Emery, Gabbro)
 
 ## Prerequisites
 
